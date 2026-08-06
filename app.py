@@ -1,29 +1,35 @@
 from flask import Flask, jsonify, request, send_from_directory
-import random
 import json
+import time
+import re
 from serpapi import GoogleSearch
 from config import SERPAPI_KEY, ANTHROPIC_API_KEY
 import anthropic
-import re
 
 app = Flask(__name__, static_folder="static")
 
 claude = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
 
-MOCK_PRODUCTS = {
-    "airpods pro": {
-        "current_price": 189.99,
-        "price_history": [249.99, 229.99, 199.99, 219.99, 189.99],
-    },
-    "nintendo switch": {
-        "current_price": 299.99,
-        "price_history": [299.99, 299.99, 279.99, 299.99, 299.99],
-    },
-    "instant pot": {
-        "current_price": 59.99,
-        "price_history": [99.99, 89.99, 79.99, 69.99, 59.99],
-    },
-}
+FEATURED_PRODUCTS = [
+    "AirPods Pro 2",
+    "Nintendo Switch",
+    "PlayStation 5",
+    "iPad 10th generation",
+    "Instant Pot",
+    "Xbox Series X",
+    "Apple Watch Series 10",
+    "Samsung Galaxy Buds",
+    "Kindle Paperwhite",
+    "Dyson V8 Vacuum",
+    "Sony WH-1000XM5",
+    "Ninja Air Fryer",
+    "Meta Quest 3",
+    "GoPro Hero 12",
+    "Roomba Robot Vacuum",
+]
+
+featured_cache = {"data": None, "last_updated": 0}
+CACHE_DURATION_SECONDS = 6 * 60 * 60  # refresh every 6 hours
 
 
 def filter_matching_product(titles):
@@ -77,16 +83,19 @@ def get_price_data(product_name):
     prices = []
     links = []
     conditions = []
+    thumbnails = []
     for item in listings:
         title = item.get("title")
         price = item.get("extracted_price")
         link = item.get("product_link") or item.get("link")
+        thumbnail = item.get("thumbnail")
         is_used = "second_hand_condition" in item
         if title and price:
             titles.append(title)
             prices.append(price)
             links.append(link)
             conditions.append("refurbished" if is_used else "new")
+            thumbnails.append(thumbnail)
 
     if not prices:
         return None
@@ -95,15 +104,15 @@ def get_price_data(product_name):
 
     def build_listings(target_condition):
         selected = [
-            (titles[i], prices[i], links[i])
+            (titles[i], prices[i], links[i], thumbnails[i])
             for i in matching_indexes
             if i < len(prices) and conditions[i] == target_condition
         ]
         if len(selected) < 2:
             return selected
-        sorted_prices = sorted(p for _, p, _ in selected)
+        sorted_prices = sorted(p for _, p, _, _ in selected)
         median = sorted_prices[len(sorted_prices) // 2]
-        return [(t, p, l) for t, p, l in selected if p >= median * 0.5]
+        return [(t, p, l, th) for t, p, l, th in selected if p >= median * 0.5]
 
     new_listings = build_listings("new")
     refurb_listings = build_listings("refurbished")
@@ -160,7 +169,7 @@ def check_price():
     if not listings:
         return jsonify({"error": f"No {condition} listings found for comparison"}), 404
 
-    market_prices = [p for _, p, _ in listings]
+    market_prices = [p for _, p, _, _ in listings]
     result = evaluate_deal(user_price, market_prices)
 
     return jsonify({
@@ -169,10 +178,57 @@ def check_price():
         "your_price": user_price,
         **result,
         "listings": sorted(
-            [{"title": t, "price": p, "link": l} for t, p, l in listings],
+            [{"title": t, "price": p, "link": l, "thumbnail": th} for t, p, l, th in listings],
             key=lambda item: item["price"]
         )[:10],
     })
+
+
+def get_featured_deals():
+    now = time.time()
+    if featured_cache["data"] and (now - featured_cache["last_updated"]) < CACHE_DURATION_SECONDS:
+        return featured_cache["data"]
+
+    deals = []
+    for product in FEATURED_PRODUCTS:
+        data = get_price_data(product)
+        if not data:
+            continue
+
+        listings = data["new_listings"] or data["refurbished_listings"]
+        if len(listings) < 2:
+            continue
+
+        prices = [p for _, p, _, _ in listings]
+        cheapest = min(prices)
+        average = sum(prices) / len(prices)
+
+        if average == 0:
+            continue
+
+        discount_percent = round((1 - cheapest / average) * 100)
+
+        if discount_percent >= 10:
+            best = min(listings, key=lambda x: x[1])
+            deals.append({
+                "product": product,
+                "price": best[1],
+                "average_price": round(average, 2),
+                "discount_percent": discount_percent,
+                "link": best[2],
+                "thumbnail": best[3],
+            })
+
+    deals.sort(key=lambda d: d["discount_percent"], reverse=True)
+
+    featured_cache["data"] = deals
+    featured_cache["last_updated"] = now
+    return featured_cache["data"]
+
+
+@app.route("/api/featured")
+def featured():
+    return jsonify(get_featured_deals())
 
 
 if __name__ == "__main__":

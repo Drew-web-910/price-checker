@@ -3,192 +3,422 @@
 <head>
 <meta charset="UTF-8">
 <title>Is This a Good Deal?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600;700&family=Kalam:wght@700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #121212;
-    --text: #f0f0f0;
-    --subtext: #aaaaaa;
-    --card-bg: #1e1e1e;
-    --border: #333333;
-    --hint: #999999;
+    --paper: #F1E9D2;
+    --paper-dark: #E4D8B8;
+    --ink: #20201C;
+    --ink-soft: #4a4a42;
+    --red: #C1372D;
+    --green: #3F7D58;
+    --mustard: #C98A1E;
+    --line: #B8AE94;
+    --amber: #efe4c4;
   }
-  body.light {
-    --bg: #ffffff;
-    --text: #1a1a1a;
-    --subtext: #555555;
-    --card-bg: #f4f4f4;
-    --border: #cccccc;
-    --hint: #777777;
-  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; margin: 0; }
+
   body {
-    font-family: -apple-system, sans-serif;
-    max-width: 480px;
-    margin: 40px auto;
-    padding: 0 20px;
-    background: var(--bg);
-    color: var(--text);
-    transition: background 0.2s, color 0.2s;
+    font-family: "IBM Plex Mono", monospace;
+    color: var(--ink);
+    background: var(--amber);
+    background-image: radial-gradient(var(--paper-dark) 1px, transparent 1px);
+    background-size: 14px 14px;
+    min-height: 100vh;
+    padding: 0 0 56px;
   }
-  h1 { font-size: 1.6rem; margin-bottom: 4px; }
-  .topRow {
+
+  body.dark {
+    --paper: #26261f;
+    --paper-dark: #34342a;
+    --ink: #ece4cc;
+    --ink-soft: #b8b096;
+    --line: #55523f;
+    --amber: #17170f;
+  }
+
+  /* ---- Top nav ---- */
+  .navbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 18px 16px 0;
   }
-  #themeToggle {
-    background: none;
-    border: 1px solid var(--border);
-    color: var(--text);
+  .navTabs { display: flex; gap: 8px; }
+  .navTab {
+    font-family: "Archivo Black", sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    background: transparent;
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    padding: 7px 14px;
     border-radius: 20px;
-    padding: 6px 14px;
-    font-size: 0.85rem;
     cursor: pointer;
   }
-  .subtitle { color: var(--subtext); margin-bottom: 24px; }
+  .navTab.active { background: var(--ink); color: var(--paper); }
+
+  #themeToggle {
+    font-family: "IBM Plex Mono", monospace;
+    background: transparent;
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 0.72rem;
+    cursor: pointer;
+  }
+  #themeToggle:hover { background: var(--ink); color: var(--paper); }
+
+  .page { display: none; max-width: 640px; margin: 0 auto; padding: 30px 16px 0; }
+  .page.active { display: block; }
+
+  /* ---- Home page: the tag card ---- */
+  .tagWrap { display: flex; justify-content: center; }
+  .tag {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    padding: 34px 30px 28px;
+    transform: rotate(-1.2deg);
+    box-shadow: 7px 8px 0 rgba(32,32,28,0.85);
+  }
+  .tag::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border: 1.5px dashed var(--line);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+  .punch {
+    position: absolute;
+    top: -16px; left: 34px;
+    width: 30px; height: 30px;
+    background: var(--amber);
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+  }
+  .string {
+    position: absolute;
+    top: -46px; left: 46px;
+    width: 46px; height: 46px;
+    border: 2px solid var(--mustard);
+    border-top: none;
+    border-radius: 0 0 50% 50%;
+    opacity: 0.85;
+  }
+
+  h1 {
+    font-family: "Archivo Black", sans-serif;
+    font-size: 1.5rem;
+    line-height: 1.05;
+    margin: 4px 0 2px 0;
+  }
+  .subtitle {
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+    margin: 6px 0 22px 0;
+    border-bottom: 1.5px dashed var(--line);
+    padding-bottom: 16px;
+  }
   label {
     display: block;
-    font-weight: bold;
+    font-family: "Archivo Black", sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     margin-top: 16px;
-    margin-bottom: 4px;
+    margin-bottom: 5px;
   }
-  .hint {
-    font-size: 0.85rem;
-    color: var(--hint);
-    margin-bottom: 6px;
-    font-weight: normal;
-  }
+  .hint { font-size: 0.76rem; color: var(--ink-soft); margin-bottom: 6px; font-style: italic; }
   input, select {
     width: 100%;
-    padding: 10px;
-    font-size: 1rem;
-    box-sizing: border-box;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--card-bg);
-    color: var(--text);
+    padding: 9px 10px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.95rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 2px;
+    background: var(--amber);
+    color: var(--ink);
+    outline: none;
   }
+  input::placeholder { color: #9a9382; }
+  input:focus, select:focus { box-shadow: 2px 2px 0 var(--ink); }
+
   button#checkBtn {
     width: 100%;
-    margin-top: 24px;
-    padding: 14px;
-    font-size: 1.1rem;
-    font-weight: bold;
+    margin-top: 22px;
+    padding: 13px;
+    font-family: "Archivo Black", sans-serif;
+    font-size: 0.95rem;
+    letter-spacing: 0.03em;
     cursor: pointer;
-    background: #2563eb;
-    color: white;
-    border: none;
-    border-radius: 8px;
+    background: var(--ink);
+    color: var(--paper);
+    border: 1.5px solid var(--ink);
+    border-radius: 3px;
   }
-  button#checkBtn:hover { background: #1d4ed8; }
-  #result {
-    margin-top: 24px;
-    padding: 20px;
-    border-radius: 10px;
-    display: none;
-    color: #1a1a1a;
+  button#checkBtn:active { transform: translate(2px, 2px); }
+
+  #result { margin-top: 26px; display: none; }
+  .stamp {
+    display: inline-block;
+    font-family: "Archivo Black", sans-serif;
+    font-size: 1.15rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border: 3px solid currentColor;
+    border-radius: 6px;
+    transform: rotate(-4deg);
+    margin-bottom: 16px;
   }
-  .great { background: #dcfce7; }
-  .good { background: #eff6ff; }
-  .average { background: #fef9c3; }
-  .bad { background: #fee2e2; }
-  #verdict {
-    font-weight: bold;
-    font-size: 1.2rem;
-    margin: 0 0 12px 0;
-  }
-  .priceRow {
-    display: flex;
-    justify-content: space-between;
-    padding: 4px 0;
-    font-size: 0.95rem;
-  }
-  #errorMsg {
-    display: none;
-    margin-top: 24px;
-    padding: 16px;
-    background: #fee2e2;
-    color: #1a1a1a;
-    border-radius: 10px;
-  }
-  .listingsSection {
-    margin-top: 20px;
-  }
+  .stamp.great, .stamp.good { color: var(--green); }
+  .stamp.average, .stamp.bad { color: var(--red); }
+
+  .receiptLine { display: flex; align-items: baseline; font-size: 0.88rem; padding: 3px 0; }
+  .receiptLine .dots { flex: 1; border-bottom: 1.5px dotted var(--line); margin: 0 6px; transform: translateY(-3px); }
+  .receiptLine .val { font-family: "Kalam", cursive; font-weight: 700; font-size: 1.05rem; flex-shrink: 0; }
+
+  .listingsSection { margin-top: 18px; padding-top: 14px; border-top: 1.5px dashed var(--line); }
   .listingsSection h3 {
-    font-size: 0.95rem;
-    color: var(--subtext);
-    margin-bottom: 8px;
+    font-family: "Archivo Black", sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 0 0 8px 0;
   }
   .listingRow {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--border);
-    font-size: 0.9rem;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px dotted var(--line);
+    font-size: 0.82rem;
+  }
+  .listingRow img {
+    width: 34px; height: 34px;
+    object-fit: contain;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    flex-shrink: 0;
   }
   .listingRow a {
-    color: var(--text);
+    color: var(--ink);
     text-decoration: none;
     flex: 1;
-    margin-right: 10px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .listingRow a:hover { text-decoration: underline; }
-  .listingPrice {
-    font-weight: bold;
-    white-space: nowrap;
+  .listingPrice { font-family: "Kalam", cursive; font-weight: 700; white-space: nowrap; }
+
+  #errorMsg {
+    display: none;
+    margin-top: 20px;
+    padding: 12px 14px;
+    background: #f6dcd9;
+    border: 1.5px solid var(--red);
+    color: var(--red);
+    border-radius: 3px;
+    font-size: 0.85rem;
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  body.dark #errorMsg { background: #3a2320; }
+
+  /* ---- Deals page ---- */
+  .dealsHeader { text-align: center; margin-bottom: 22px; }
+  .dealsHeader h1 { font-size: 1.6rem; }
+  .dealsHeader p { color: var(--ink-soft); font-size: 0.85rem; margin-top: 4px; }
+
+  #dealsLoading { text-align: center; color: var(--ink-soft); font-style: italic; padding: 30px 0; }
+
+  .dealsGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .dealCard {
+    display: block;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    padding: 0;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 5px 6px 0 rgba(32,32,28,0.85);
+    transition: transform 0.1s;
+  }
+  .dealCard:nth-child(odd) { transform: rotate(-0.8deg); }
+  .dealCard:nth-child(even) { transform: rotate(0.8deg); }
+  .dealCard:hover { transform: rotate(0deg) translateY(-3px); }
+
+  .dealImgWrap {
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 110px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .dealImgWrap img { max-width: 90%; max-height: 90%; object-fit: contain; }
+
+  .dealBadge {
+    position: absolute;
+    top: 6px; right: 6px;
+    background: var(--red);
+    color: var(--paper);
+    font-family: "Archivo Black", sans-serif;
+    font-size: 0.68rem;
+    padding: 3px 7px;
+    border-radius: 3px;
+    transform: rotate(4deg);
+    border: 1.5px solid var(--ink);
+  }
+  .dealBody { padding: 10px 12px 12px; }
+  .dealName {
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.25;
+    margin-bottom: 6px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .dealPrice { font-family: "Kalam", cursive; font-weight: 700; font-size: 1.2rem; }
+  .dealAvg { font-size: 0.72rem; color: var(--ink-soft); text-decoration: line-through; margin-left: 6px; }
+
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 22px;
+  }
+  .pageBtn {
+    font-family: "Archivo Black", sans-serif;
+    font-size: 0.8rem;
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    padding: 7px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .pageBtn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .pageBtn:not(:disabled):hover { background: var(--ink); color: var(--paper); }
+  .pageLabel {
+    font-size: 0.82rem;
+    color: var(--ink-soft);
   }
 </style>
 </head>
 <body>
 
-<div class="topRow">
-  <h1>Is This a Good Deal? 🛍️</h1>
-  <button id="themeToggle" onclick="toggleTheme()">☀️ Light</button>
+<div class="navbar">
+  <div class="navTabs">
+    <button class="navTab active" id="homeTab" onclick="showPage('home')">Home</button>
+    <button class="navTab" id="dealsTab" onclick="showPage('deals')">Hot Deals</button>
+  </div>
+  <button id="themeToggle" onclick="toggleTheme()">Night Mode</button>
 </div>
-<p class="subtitle">Found a price somewhere? Check if it's actually a good deal.</p>
 
-<label for="productInput">What are you buying?</label>
-<div class="hint">Example: AirPods Pro 2</div>
-<input id="productInput" placeholder="Type a product name">
+<!-- HOME PAGE -->
+<div class="page active" id="homePage">
+  <div class="tagWrap">
+    <div class="tag">
+      <div class="string"></div>
+      <div class="punch"></div>
 
-<label for="priceInput">What price did you find?</label>
-<div class="hint">The price you saw somewhere and want to check</div>
-<input id="priceInput" type="number" step="0.01" placeholder="e.g. 150">
+      <h1>Is This a Good Deal?</h1>
+      <p class="subtitle">Found a price somewhere? Check it before you buy.</p>
 
-<label for="conditionInput">Is it new or used?</label>
-<select id="conditionInput">
-  <option value="new">Brand New</option>
-  <option value="refurbished">Refurbished / Used</option>
-</select>
+      <label for="productInput">Item</label>
+      <div class="hint">e.g. AirPods Pro 2</div>
+      <input id="productInput" placeholder="What are you buying?">
 
-<button id="checkBtn" onclick="checkPrice()">Check My Deal</button>
+      <label for="priceInput">Price found</label>
+      <div class="hint">The number on the tag / listing</div>
+      <input id="priceInput" type="number" step="0.01" placeholder="e.g. 150">
 
-<div id="result">
-  <p id="verdict"></p>
-  <div class="priceRow"><span>💰 The price you found:</span><span id="yourPrice"></span></div>
-  <div class="priceRow"><span>📊 Typical price for this:</span><span id="avgPrice"></span></div>
-  <div class="priceRow"><span>🏆 Cheapest one we found:</span><span id="lowPrice"></span></div>
-  <div class="listingsSection">
-    <h3>Listings we compared</h3>
-    <div id="listingsContainer"></div>
+      <label for="conditionInput">Condition</label>
+      <select id="conditionInput">
+        <option value="new">Brand New</option>
+        <option value="refurbished">Refurbished / Used</option>
+      </select>
+
+      <button id="checkBtn" onclick="checkPrice()">CHECK PRICE →</button>
+
+      <div id="result">
+        <div id="stampBox" class="stamp"></div>
+        <div class="receiptLine"><span class="label">Price you found</span><span class="dots"></span><span class="val" id="yourPrice"></span></div>
+        <div class="receiptLine"><span class="label">Typical price</span><span class="dots"></span><span class="val" id="avgPrice"></span></div>
+        <div class="receiptLine"><span class="label">Cheapest found</span><span class="dots"></span><span class="val" id="lowPrice"></span></div>
+
+        <div class="listingsSection">
+          <h3>Listings compared</h3>
+          <div id="listingsContainer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="errorMsg"></div>
+</div>
+
+<!-- DEALS PAGE -->
+<div class="page" id="dealsPage">
+  <div class="dealsHeader">
+    <h1>🔥 Hot Deals</h1>
+    <p>Popular items currently priced well below their average.</p>
+  </div>
+  <div id="dealsLoading">Checking today's prices...</div>
+  <div class="dealsGrid" id="dealsGrid"></div>
+  <div class="pagination" id="pagination" style="display:none;">
+    <button class="pageBtn" id="prevPageBtn" onclick="changePage(-1)">← Prev</button>
+    <span class="pageLabel" id="pageLabel"></span>
+    <button class="pageBtn" id="nextPageBtn" onclick="changePage(1)">Next →</button>
   </div>
 </div>
 
-<div id="errorMsg"></div>
-
 <script>
+  function showPage(name) {
+    document.getElementById("homePage").classList.toggle("active", name === "home");
+    document.getElementById("dealsPage").classList.toggle("active", name === "deals");
+    document.getElementById("homeTab").classList.toggle("active", name === "home");
+    document.getElementById("dealsTab").classList.toggle("active", name === "deals");
+
+    if (name === "deals" && !dealsLoaded) {
+      loadFeaturedDeals();
+    }
+  }
+
   function toggleTheme() {
     const body = document.body;
     const btn = document.getElementById("themeToggle");
-    body.classList.toggle("light");
-    if (body.classList.contains("light")) {
-      btn.textContent = "🌙 Dark";
-    } else {
-      btn.textContent = "☀️ Light";
-    }
+    body.classList.toggle("dark");
+    btn.textContent = body.classList.contains("dark") ? "Day Mode" : "Night Mode";
   }
 
   async function checkPrice() {
@@ -202,12 +432,12 @@
     errorBox.style.display = "none";
 
     if (!product) {
-      errorBox.textContent = "Please type in what you're buying.";
+      errorBox.textContent = "Type in what you're buying first.";
       errorBox.style.display = "block";
       return;
     }
     if (!price) {
-      errorBox.textContent = "Please type in the price you found.";
+      errorBox.textContent = "Type in the price you found first.";
       errorBox.style.display = "block";
       return;
     }
@@ -222,30 +452,41 @@
       return;
     }
 
-    document.getElementById("verdict").textContent = data.verdict;
+    const stampBox = document.getElementById("stampBox");
+    stampBox.textContent = data.verdict.split("—")[0].trim();
+    stampBox.className = "stamp";
+    if (data.verdict.includes("Great")) stampBox.classList.add("great");
+    else if (data.verdict.includes("Good")) stampBox.classList.add("good");
+    else if (data.verdict.includes("Average")) stampBox.classList.add("average");
+    else stampBox.classList.add("bad");
+
     document.getElementById("yourPrice").textContent = "$" + data.your_price.toFixed(2);
     document.getElementById("avgPrice").textContent = "$" + data.average_price.toFixed(2);
     document.getElementById("lowPrice").textContent = "$" + data.lowest_price.toFixed(2);
-
-    resultBox.className = "";
-    if (data.verdict.includes("Great")) resultBox.classList.add("great");
-    else if (data.verdict.includes("Good")) resultBox.classList.add("good");
-    else if (data.verdict.includes("Average")) resultBox.classList.add("average");
-    else resultBox.classList.add("bad");
 
     const listingsContainer = document.getElementById("listingsContainer");
     listingsContainer.innerHTML = "";
     data.listings.forEach(function(item) {
       const row = document.createElement("div");
       row.className = "listingRow";
+
+      if (item.thumbnail) {
+        const img = document.createElement("img");
+        img.src = item.thumbnail;
+        img.alt = "";
+        row.appendChild(img);
+      }
+
       const link = document.createElement("a");
       link.href = item.link || "#";
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.textContent = item.title;
+
       const price = document.createElement("span");
       price.className = "listingPrice";
       price.textContent = "$" + item.price.toFixed(2);
+
       row.appendChild(link);
       row.appendChild(price);
       listingsContainer.appendChild(row);
@@ -257,6 +498,105 @@
   document.getElementById("priceInput").addEventListener("keydown", function(e) {
     if (e.key === "Enter") checkPrice();
   });
+
+  let dealsLoaded = false;
+  let allDeals = [];
+  let currentPage = 0;
+  const DEALS_PER_PAGE = 5;
+
+  async function loadFeaturedDeals() {
+    const loadingEl = document.getElementById("dealsLoading");
+    try {
+      const res = await fetch("/api/featured");
+      const deals = await res.json();
+
+      loadingEl.style.display = "none";
+      dealsLoaded = true;
+
+      if (!deals || deals.length === 0) {
+        loadingEl.textContent = "No standout deals right now.";
+        loadingEl.style.display = "block";
+        return;
+      }
+
+      allDeals = deals;
+      currentPage = 0;
+      renderDealsPage();
+    } catch (err) {
+      loadingEl.textContent = "Couldn't load deals right now.";
+      loadingEl.style.display = "block";
+    }
+  }
+
+  function renderDealsPage() {
+    const gridEl = document.getElementById("dealsGrid");
+    const paginationEl = document.getElementById("pagination");
+    gridEl.innerHTML = "";
+
+    const totalPages = Math.ceil(allDeals.length / DEALS_PER_PAGE);
+    const start = currentPage * DEALS_PER_PAGE;
+    const pageDeals = allDeals.slice(start, start + DEALS_PER_PAGE);
+
+    pageDeals.forEach(function(deal) {
+      const card = document.createElement("a");
+      card.className = "dealCard";
+      card.href = deal.link || "#";
+      card.target = "_blank";
+      card.rel = "noopener noreferrer";
+
+      const imgWrap = document.createElement("div");
+      imgWrap.className = "dealImgWrap";
+      if (deal.thumbnail) {
+        const img = document.createElement("img");
+        img.src = deal.thumbnail;
+        img.alt = deal.product;
+        imgWrap.appendChild(img);
+      }
+
+      const badge = document.createElement("div");
+      badge.className = "dealBadge";
+      badge.textContent = "-" + deal.discount_percent + "%";
+      imgWrap.appendChild(badge);
+
+      const body = document.createElement("div");
+      body.className = "dealBody";
+
+      const name = document.createElement("div");
+      name.className = "dealName";
+      name.textContent = deal.product;
+
+      const priceRow = document.createElement("div");
+      const price = document.createElement("span");
+      price.className = "dealPrice";
+      price.textContent = "$" + deal.price.toFixed(2);
+      const avg = document.createElement("span");
+      avg.className = "dealAvg";
+      avg.textContent = "$" + deal.average_price.toFixed(2);
+      priceRow.appendChild(price);
+      priceRow.appendChild(avg);
+
+      body.appendChild(name);
+      body.appendChild(priceRow);
+
+      card.appendChild(imgWrap);
+      card.appendChild(body);
+      gridEl.appendChild(card);
+    });
+
+    if (totalPages > 1) {
+      paginationEl.style.display = "flex";
+      document.getElementById("pageLabel").textContent = `Page ${currentPage + 1} of ${totalPages}`;
+      document.getElementById("prevPageBtn").disabled = currentPage === 0;
+      document.getElementById("nextPageBtn").disabled = currentPage >= totalPages - 1;
+    } else {
+      paginationEl.style.display = "none";
+    }
+  }
+
+  function changePage(direction) {
+    currentPage += direction;
+    renderDealsPage();
+  }
 </script>
 
 </body>
