@@ -5,6 +5,7 @@ import re
 from serpapi import GoogleSearch
 from config import SERPAPI_KEY, ANTHROPIC_API_KEY
 import anthropic
+from concurrent.futures import ThreadPoolExecutor
 
 app = Flask(__name__, static_folder="static")
 
@@ -189,36 +190,40 @@ def get_featured_deals():
     if featured_cache["data"] and (now - featured_cache["last_updated"]) < CACHE_DURATION_SECONDS:
         return featured_cache["data"]
 
-    deals = []
-    for product in FEATURED_PRODUCTS:
+    def check_one(product):
         data = get_price_data(product)
         if not data:
-            continue
+            return None
 
         listings = data["new_listings"] or data["refurbished_listings"]
         if len(listings) < 2:
-            continue
+            return None
 
         prices = [p for _, p, _, _ in listings]
         cheapest = min(prices)
         average = sum(prices) / len(prices)
 
         if average == 0:
-            continue
+            return None
 
         discount_percent = round((1 - cheapest / average) * 100)
+        if discount_percent < 10:
+            return None
 
-        if discount_percent >= 10:
-            best = min(listings, key=lambda x: x[1])
-            deals.append({
-                "product": product,
-                "price": best[1],
-                "average_price": round(average, 2),
-                "discount_percent": discount_percent,
-                "link": best[2],
-                "thumbnail": best[3],
-            })
+        best = min(listings, key=lambda x: x[1])
+        return {
+            "product": product,
+            "price": best[1],
+            "average_price": round(average, 2),
+            "discount_percent": discount_percent,
+            "link": best[2],
+            "thumbnail": best[3],
+        }
 
+    with ThreadPoolExecutor(max_workers=len(FEATURED_PRODUCTS)) as executor:
+        results = list(executor.map(check_one, FEATURED_PRODUCTS))
+
+    deals = [d for d in results if d is not None]
     deals.sort(key=lambda d: d["discount_percent"], reverse=True)
 
     featured_cache["data"] = deals
