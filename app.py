@@ -1,5 +1,7 @@
 from flask import Flask, jsonify, request, send_from_directory
 import random
+from serpapi import GoogleSearch
+from config import SERPAPI_KEY
 
 app = Flask(__name__, static_folder="static")
 
@@ -19,20 +21,34 @@ MOCK_PRODUCTS = {
 }
 
 def get_price_data(product_name):
-    key = product_name.lower().strip()
-    if key in MOCK_PRODUCTS:
-        return MOCK_PRODUCTS[key]
-    base = round(random.uniform(20, 300), 2)
-    history = [round(base * random.uniform(0.85, 1.25), 2) for _ in range(5)]
-    return {"current_price": base, "price_history": history
+    params = {
+        "engine": "google_shopping",
+        "q": product_name,
+        "api_key": SERPAPI_KEY,
     }
+    search = GoogleSearch(params)
+    results = search.get_dict()
 
-def evaluate_deal(current_price, price_history):
-    average = sum(price_history) / len(price_history)
-    lowest = min(price_history)
+    listings = results.get("shopping_results", [])
+
+    prices = []
+    for item in listings:
+        price_str = item.get("extracted_price")
+        if price_str:
+            prices.append(price_str)
+
+    if not prices:
+        return None
+
+    current_price = prices[0]
+    return {"current_price": current_price, "all_prices": prices}
+
+def evaluate_deal(current_price, all_prices):
+    average = sum(all_prices) / len(all_prices)
+    lowest = min(all_prices)
 
     if current_price <= lowest:
-        verdict = "Great deal — this is the lowest it's been!"
+        verdict = "Great deal — this is the lowest price found!"
     elif current_price < average * 0.95:
         verdict = "Good deal — below average price."
     elif current_price <= average * 1.05:
@@ -58,12 +74,15 @@ def check_price():
         return jsonify({"error": "Missing product name"}), 400
 
     data = get_price_data(product)
-    result = evaluate_deal(data["current_price"], data["price_history"])
+    if data is None:
+        return jsonify({"error": "No results found for that product"}), 404
+
+    result = evaluate_deal(data["current_price"], data["all_prices"])
 
     return jsonify({
         "product": product,
         "current_price": data["current_price"],
-        "price_history": data["price_history"],
+        "all_prices": data["all_prices"],
         **result,
     })
 
