@@ -4,62 +4,260 @@
 <meta charset="UTF-8">
 <title>Is This a Good Deal?</title>
 <style>
+  :root {
+    --bg: #121212;
+    --text: #f0f0f0;
+    --subtext: #aaaaaa;
+    --card-bg: #1e1e1e;
+    --border: #333333;
+    --hint: #999999;
+  }
+  body.light {
+    --bg: #ffffff;
+    --text: #1a1a1a;
+    --subtext: #555555;
+    --card-bg: #f4f4f4;
+    --border: #cccccc;
+    --hint: #777777;
+  }
   body {
     font-family: -apple-system, sans-serif;
-    max-width: 500px;
-    margin: 60px auto;
+    max-width: 480px;
+    margin: 40px auto;
     padding: 0 20px;
-    color: #1a1a1a;
+    background: var(--bg);
+    color: var(--text);
+    transition: background 0.2s, color 0.2s;
   }
-  h1 { font-size: 1.5rem; }
-  input {
+  h1 { font-size: 1.6rem; margin-bottom: 4px; }
+  .topRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #themeToggle {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .subtitle { color: var(--subtext); margin-bottom: 24px; }
+  label {
+    display: block;
+    font-weight: bold;
+    margin-top: 16px;
+    margin-bottom: 4px;
+  }
+  .hint {
+    font-size: 0.85rem;
+    color: var(--hint);
+    margin-bottom: 6px;
+    font-weight: normal;
+  }
+  input, select {
     width: 100%;
     padding: 10px;
     font-size: 1rem;
     box-sizing: border-box;
-    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--card-bg);
+    color: var(--text);
   }
-  button {
-    padding: 10px 16px;
-    font-size: 1rem;
+  button#checkBtn {
+    width: 100%;
+    margin-top: 24px;
+    padding: 14px;
+    font-size: 1.1rem;
+    font-weight: bold;
     cursor: pointer;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
   }
+  button#checkBtn:hover { background: #1d4ed8; }
   #result {
     margin-top: 24px;
-    padding: 16px;
-    border-radius: 8px;
-    background: #f4f4f4;
+    padding: 20px;
+    border-radius: 10px;
     display: none;
+    color: #1a1a1a;
   }
-  #verdict { font-weight: bold; font-size: 1.1rem; }
+  .great { background: #dcfce7; }
+  .good { background: #eff6ff; }
+  .average { background: #fef9c3; }
+  .bad { background: #fee2e2; }
+  #verdict {
+    font-weight: bold;
+    font-size: 1.2rem;
+    margin: 0 0 12px 0;
+  }
+  .priceRow {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 0.95rem;
+  }
+  #errorMsg {
+    display: none;
+    margin-top: 24px;
+    padding: 16px;
+    background: #fee2e2;
+    color: #1a1a1a;
+    border-radius: 10px;
+  }
+  .listingsSection {
+    margin-top: 20px;
+  }
+  .listingsSection h3 {
+    font-size: 0.95rem;
+    color: var(--subtext);
+    margin-bottom: 8px;
+  }
+  .listingRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  .listingRow a {
+    color: var(--text);
+    text-decoration: none;
+    flex: 1;
+    margin-right: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .listingRow a:hover { text-decoration: underline; }
+  .listingPrice {
+    font-weight: bold;
+    white-space: nowrap;
+  }
 </style>
 </head>
 <body>
-<h1>Is This a Good Deal?</h1>
-  <p>Try: "AirPods Pro", "Nintendo Switch", "Instant Pot" — or anything else (demo data).</p>
-  <input id="productInput" placeholder="Enter a product name">
-  <button onclick="checkPrice()">Check Price</button>
 
-  <div id="result">
-    <p id="verdict"></p>
-    <p>Current price: $<span id="currentPrice"></span></p>
-    <p>Average price: $<span id="avgPrice"></span></p>
-    <p>Lowest price seen: $<span id="lowPrice"></span></p>
+<div class="topRow">
+  <h1>Is This a Good Deal? 🛍️</h1>
+  <button id="themeToggle" onclick="toggleTheme()">☀️ Light</button>
+</div>
+<p class="subtitle">Found a price somewhere? Check if it's actually a good deal.</p>
+
+<label for="productInput">What are you buying?</label>
+<div class="hint">Example: AirPods Pro 2</div>
+<input id="productInput" placeholder="Type a product name">
+
+<label for="priceInput">What price did you find?</label>
+<div class="hint">The price you saw somewhere and want to check</div>
+<input id="priceInput" type="number" step="0.01" placeholder="e.g. 150">
+
+<label for="conditionInput">Is it new or used?</label>
+<select id="conditionInput">
+  <option value="new">Brand New</option>
+  <option value="refurbished">Refurbished / Used</option>
+</select>
+
+<button id="checkBtn" onclick="checkPrice()">Check My Deal</button>
+
+<div id="result">
+  <p id="verdict"></p>
+  <div class="priceRow"><span>💰 The price you found:</span><span id="yourPrice"></span></div>
+  <div class="priceRow"><span>📊 Typical price for this:</span><span id="avgPrice"></span></div>
+  <div class="priceRow"><span>🏆 Cheapest one we found:</span><span id="lowPrice"></span></div>
+  <div class="listingsSection">
+    <h3>Listings we compared</h3>
+    <div id="listingsContainer"></div>
   </div>
-  <script>
-    async function checkPrice() {
-      const product = document.getElementById("productInput").value;
-      if (!product) return;
+</div>
 
-      const res = await fetch(`/api/check?product=${encodeURIComponent(product)}`);
-      const data = await res.json();
+<div id="errorMsg"></div>
 
-      document.getElementById("verdict").textContent = data.verdict;
-      document.getElementById("currentPrice").textContent = data.current_price;
-      document.getElementById("avgPrice").textContent = data.average_price;
-      document.getElementById("lowPrice").textContent = data.lowest_price;
-      document.getElementById("result").style.display = "block";
+<script>
+  function toggleTheme() {
+    const body = document.body;
+    const btn = document.getElementById("themeToggle");
+    body.classList.toggle("light");
+    if (body.classList.contains("light")) {
+      btn.textContent = "🌙 Dark";
+    } else {
+      btn.textContent = "☀️ Light";
     }
-  </script>
+  }
+
+  async function checkPrice() {
+    const product = document.getElementById("productInput").value.trim();
+    const price = document.getElementById("priceInput").value;
+    const condition = document.getElementById("conditionInput").value;
+
+    const resultBox = document.getElementById("result");
+    const errorBox = document.getElementById("errorMsg");
+    resultBox.style.display = "none";
+    errorBox.style.display = "none";
+
+    if (!product) {
+      errorBox.textContent = "Please type in what you're buying.";
+      errorBox.style.display = "block";
+      return;
+    }
+    if (!price) {
+      errorBox.textContent = "Please type in the price you found.";
+      errorBox.style.display = "block";
+      return;
+    }
+
+    const url = `/api/check?product=${encodeURIComponent(product)}&price=${encodeURIComponent(price)}&condition=${encodeURIComponent(condition)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if (!res.ok) {
+      errorBox.textContent = data.error || "Something went wrong. Try a different search.";
+      errorBox.style.display = "block";
+      return;
+    }
+
+    document.getElementById("verdict").textContent = data.verdict;
+    document.getElementById("yourPrice").textContent = "$" + data.your_price.toFixed(2);
+    document.getElementById("avgPrice").textContent = "$" + data.average_price.toFixed(2);
+    document.getElementById("lowPrice").textContent = "$" + data.lowest_price.toFixed(2);
+
+    resultBox.className = "";
+    if (data.verdict.includes("Great")) resultBox.classList.add("great");
+    else if (data.verdict.includes("Good")) resultBox.classList.add("good");
+    else if (data.verdict.includes("Average")) resultBox.classList.add("average");
+    else resultBox.classList.add("bad");
+
+    const listingsContainer = document.getElementById("listingsContainer");
+    listingsContainer.innerHTML = "";
+    data.listings.forEach(function(item) {
+      const row = document.createElement("div");
+      row.className = "listingRow";
+      const link = document.createElement("a");
+      link.href = item.link || "#";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = item.title;
+      const price = document.createElement("span");
+      price.className = "listingPrice";
+      price.textContent = "$" + item.price.toFixed(2);
+      row.appendChild(link);
+      row.appendChild(price);
+      listingsContainer.appendChild(row);
+    });
+
+    resultBox.style.display = "block";
+  }
+
+  document.getElementById("priceInput").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") checkPrice();
+  });
+</script>
+
 </body>
 </html>
