@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Is This a Good Deal?</title>
+<style>
+  body {
+    font-family: -apple-system, sans-serif;
+    max-width: 500px;
+    margin: 60px auto;
+    padding: 0 20px;
+    color: #1a1a1a;
+  }
+  h1 { font-size: 1.5rem; }
+  input {
+    width: 100%;
+    padding: 10px;
+    font-size: 1rem;
+    box-sizing: border-box;
+    margin-bottom: 10px;
+  }
+  button {
+    padding: 10px 16px;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  #result {
+    margin-top: 24px;
+    padding: 16px;
+    border-radius: 8px;
+    background: #f4f4f4;
+    display: none;
+  }
+  #verdict { font-weight: bold; font-size: 1.1rem; }
+</style>
+</head>
+<body>
+<h1>Is This a Good Deal?</h1>
+  <p>Try: "AirPods Pro", "Nintendo Switch", "Instant Pot" — or anything else (demo data).</p>
+  <input id="productInput" placeholder="Enter a product name">
+  <button onclick="checkPrice()">Check Price</button>
+
+  <div id="result">
+    <p id="verdict"></p>
+    <p>Current price: $<span id="currentPrice"></span></p>
+    <p>Average price: $<span id="avgPrice"></span></p>
+    <p>Lowest price seen: $<span id="lowPrice"></span></p>
+  </div>
+  <script>
+    async function checkPrice() {
+      const product = document.getElementById("productInput").value;
+      if (!product) return;
+
+      const res = await fetch(`/api/check?product=${encodeURIComponent(product)}`);
+      const data = await res.json();
+
+      document.getElementById("verdict").textContent = data.verdict;
+      document.getElementById("currentPrice").textContent = data.current_price;
+      document.getElementById("avgPrice").textContent = data.average_price;
+      document.getElementById("lowPrice").textContent = data.lowest_price;
+      document.getElementById("result").style.display = "block";
+    }
+  </script>
+</body>
+</html>
